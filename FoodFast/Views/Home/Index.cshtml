@@ -1,0 +1,260 @@
+﻿@model IEnumerable<FastFood.UI.ViewModels.ProductViewModel>
+<section id="home" class="hero-section">
+    <div class="container">
+        <div class="row align-items-center min-vh-100">
+            <div class="col-lg-6">
+                <h1 class="display-4 fw-bold text-white mb-4">Hương Vị Việt Nam Chính Hiệu</h1>
+                <p class="lead text-white mb-4">Giao đồ ăn nhanh chóng, tươi ngon đến tận nhà bạn</p>
+                <a asp-controller="Product" asp-action="Index" class="btn btn-warning btn-lg">
+                    Đặt món ngay <i class="fas fa-arrow-right ms-2"></i>
+                </a>
+            </div>
+            <div class="col-lg-6">
+                <img src="~/images/thiet-ke-banner-1.jpg" class="img-fluid rounded" alt="Phở Việt Nam">
+            </div>
+        </div>
+    </div>
+</section>
+ <!-- Menu Categories -->
+<section id="menu" class="py-5">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="display-5 fw-bold">Danh Mục Món Ăn</h2>
+            <p class="lead text-muted">Khám phá các món ăn Việt Nam đặc sắc</p>
+        </div>
+        <div class="row g-4">
+          
+            <div class="col-md-6 col-lg-3 " >
+                <div class="card category-card h-100" data-category="nem">
+                    <img src="/placeholder.svg?height=200&width=300&text=Nem+Rán" class="card-img-top" alt="Nem">
+                    <div class="card-body text-center">
+                        <h5 class="card-title">Nem/Chả Giò</h5>
+                        <p class="card-text">Nem rán, chả giò giòn tan</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-lg-3 ">
+                <div class="card category-card h-100" data-category="nem">
+                    <img src="/placeholder.svg?height=200&width=300&text=Nem+Rán" class="card-img-top" alt="Nem">
+                    <div class="card-body text-center">
+                        <h5 class="card-title">Cơm</h5>
+                        <p class="card-text">Cơm tấm, sườn, gà</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Popular Dishes -->
+<section class="py-5 bg-light">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="display-5 fw-bold">Món Ăn Phổ Biến</h2>
+            <p class="lead text-muted">Những món ăn được yêu thích nhất</p>
+        </div>
+        <div class="row g-4" id="dishesGrid">
+            @foreach (var item in Model.Take(2))
+            {
+                <div class="col-md-6 col-lg-6">
+                    <div class="card dish-card h-100 shadow-sm">
+                        <img src="/media/products/@item.Image" class="card-img-top">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <h5 class="card-title mb-0"> @item.Name</h5>
+                                <span class="badge bg-success">Phổ biến</span>
+                            </div>
+                            <p class="card-text text-muted">@Html.Raw(@item.Description)</p>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <span class="h5 text-primary mb-0">65000</span>
+                                    <div class="text-warning">
+                                        <i class="fas fa-star"></i>
+                                        <i class="fas fa-star"></i>
+                                        <i class="fas fa-star"></i>
+                                        <i class="fas fa-star"></i>
+                                        <i class="fas fa-star"></i>
+                                        <small class="text-muted ms-1">(4.8)</small>
+                                    </div>
+                                </div>
+                                <button class="btn btn-primary btn-sm">
+                                    <i class="fas fa-plus me-1"></i>Thêm
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+
+     
+        </div>
+    </div>
+</section>
+
+<!-- About Section -->
+<section id="about" class="py-5">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-6">
+                <h2 class="display-5 fw-bold mb-4">Về FoodFast Delivery</h2>
+                <p class="lead mb-4">Chúng tôi cam kết mang đến những món ăn Việt Nam chính hiệu, được chế biến từ nguyên liệu tươi ngon nhất.</p>
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <div class="text-center">
+                            <div class="bg-primary text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 60px; height: 60px;">
+                                <i class="fas fa-clock fa-lg"></i>
+                            </div>
+                            <h6>Giao hàng trong 30 phút</h6>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="text-center">
+                            <div class="bg-success text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 60px; height: 60px;">
+                                <i class="fas fa-shield-alt fa-lg"></i>
+                            </div>
+                            <h6>Đảm bảo chất lượng</h6>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="text-center">
+                            <div class="bg-warning text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 60px; height: 60px;">
+                                <i class="fas fa-motorcycle fa-lg"></i>
+                            </div>
+                            <h6>Miễn phí giao hàng</h6>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <img src="./images/daubep.jpg" class="img-fluid rounded" alt="Đầu bếp">
+            </div>
+        </div>
+    </div>
+</section>
+<!-- Testimonials -->
+<section class="py-5 bg-light">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="display-5 fw-bold">Khách Hàng Nói Gì</h2>
+        </div>
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="card h-100 border-0 shadow-sm">
+                    <div class="card-body text-center">
+                        <div class="text-warning mb-3">
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                        </div>
+                        <p class="card-text">"Phở ở đây ngon như ở quê nhà. Giao hàng nhanh, đồ ăn còn nóng hổi!"</p>
+                        <div class="mt-3">
+                            <h6 class="mb-0">Nguyễn Thị Lan</h6>
+                            <small class="text-muted">Khách hàng thân thiết</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card h-100 border-0 shadow-sm">
+                    <div class="card-body text-center">
+                        <div class="text-warning mb-3">
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                        </div>
+                        <p class="card-text">"Bánh mì thơm ngon, giá cả hợp lý. Sẽ tiếp tục ủng hộ!"</p>
+                        <div class="mt-3">
+                            <h6 class="mb-0">Trần Văn Nam</h6>
+                            <small class="text-muted">Khách hàng mới</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card h-100 border-0 shadow-sm">
+                    <div class="card-body text-center">
+                        <div class="text-warning mb-3">
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                        </div>
+                        <p class="card-text">"Dịch vụ tuyệt vời, đồ ăn ngon. Đặc biệt là nem rán rất giòn!"</p>
+                        <div class="mt-3">
+                            <h6 class="mb-0">Lê Thị Hoa</h6>
+                            <small class="text-muted">Khách hàng VIP</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Contact -->
+<section id="contact" class="py-5">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="display-5 fw-bold">Liên Hệ</h2>
+        </div>
+        <div class="row">
+            <div class="col-lg-6">
+                <div class="row g-4">
+                    <div class="col-12">
+                        <div class="d-flex align-items-center">
+                            <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 50px; height: 50px;">
+                                <i class="fas fa-map-marker-alt"></i>
+                            </div>
+                            <div>
+                                <h6 class="mb-1">Địa chỉ</h6>
+                                <p class="mb-0 text-muted">123 Đường Nguyễn Huệ, Quận 1, TP.HCM</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-12">
+                        <div class="d-flex align-items-center">
+                            <div class="bg-success text-white rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 50px; height: 50px;">
+                                <i class="fas fa-phone"></i>
+                            </div>
+                            <div>
+                                <h6 class="mb-1">Điện thoại</h6>
+                                <p class="mb-0 text-muted">0123 456 789</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-12">
+                        <div class="d-flex align-items-center">
+                            <div class="bg-warning text-white rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 50px; height: 50px;">
+                                <i class="fas fa-envelope"></i>
+                            </div>
+                            <div>
+                                <h6 class="mb-1">Email</h6>
+                                <p class="mb-0 text-muted">info@foodfast.vn</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <form class="contact-form">
+                    <div class="mb-3">
+                        <input type="text" class="form-control" placeholder="Họ và tên" required>
+                    </div>
+                    <div class="mb-3">
+                        <input type="email" class="form-control" placeholder="Email" required>
+                    </div>
+                    <div class="mb-3">
+                        <textarea class="form-control" rows="5" placeholder="Tin nhắn" required></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">Gửi tin nhắn</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>

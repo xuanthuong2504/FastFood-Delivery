@@ -1,0 +1,89 @@
+# Build output
+bin/
+obj/
+[Bb]uild/
+[Dd]ebug/
+[Rr]elease/
+x64/
+x86/
+[Aa][Rr][Mm]/
+[Aa][Rr][Mm]64/
+
+# Visual Studio
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# VS Code
+.vscode/
+
+# Logs
+*.log
+logs/
+*.tlog
+
+# ASP.NET specific
+wwwroot/lib/
+wwwroot/node_modules/
+
+# Rider / JetBrains
+.idea/
+
+# Node / npm / yarn
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# NuGet packages
+*.nupkg
+*.snupkg
+*.nuspec
+*.psmdcp
+packages/
+project.lock.json
+project.fragment.lock.json
+
+# Temporary / cache / backup
+*.cache
+*.pdb
+*.mdb
+*.bak
+*.backup
+*.swp
+*.tmp
+*.temp
+*.dbmdl
+*.dbproj.schemaview
+*.jfm
+*.opendb
+
+# Publish artifacts
+publish/
+*.Publish.xml
+*.pubxml
+*.publishproj
+
+# Resharper
+_ReSharper*/
+*.DotSettings.user
+
+# Test results
+TestResult*/
+*.trx
+*.coverage
+*.coveragexml
+
+# SQL local DB
+*.mdf
+*.ldf
+
+# Docker
+docker-compose.override.yml
+
+# Secrets / Config
+secrets.json
+appsettings.Development.json
+appsettings.Local.json

@@ -1,0 +1,146 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@ViewData["Title"] - Restaurant Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/jquery.dataTables.min.css" />
+   
+    <style>
+        /* --- BỐ CỤC CHÍNH --- */
+        body {
+            overflow-x: hidden;
+        }
+
+        .layout-wrapper {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            width: 250px;
+            min-height: 100vh;
+            flex-shrink: 0; /* Không cho sidebar co lại */
+            padding-top: 1rem;
+            padding-bottom: 1rem;
+        }
+
+        .main-content-wrapper {
+            flex-grow: 1; /* Cho phép content chiếm hết phần còn lại */
+            padding: 20px;
+            overflow-y: auto; /* Cho phép content cuộn nếu dài */
+            background-color: #f8f9fa; /* Thêm màu nền cho content */
+        }
+
+        /* --- CSS CHO SIDEBAR (Lấy từ code cũ) --- */
+        .sidebar .nav-link {
+            color: rgba(255, 255, 255, 0.8);
+            padding: 10px 15px;
+            border-radius: 5px;
+            margin: 2px 10px;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+        }
+
+            .sidebar .nav-link:hover,
+            .sidebar .nav-link.active {
+                background: rgba(255, 255, 255, 0.2);
+                color: white;
+            }
+
+        /* --- CSS CHO STATS/ORDER CARDS (Lấy từ code cũ) --- */
+        .stats-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 20px;
+        }
+
+        .order-card {
+            border-left: 4px solid #667eea;
+            transition: transform 0.2s;
+        }
+
+            .order-card:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            }
+
+        /* --- CSS CHO CÁC VIEW (Lấy từ code cũ) --- */
+        .product-image {
+            width: 60px;
+            height: 60px;
+            object-fit: cover;
+            border-radius: 8px;
+        }
+
+        .status-badge {
+            font-size: 0.8rem;
+        }
+
+        /* --- RESPONSIVE --- */
+        @@media (max-width: 768px) {
+            .layout-wrapper {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                width: 100%;
+                min-height: auto;
+            }
+
+            .main-content-wrapper {
+                padding: 15px;
+            }
+        }
+
+        /* --- CSS CHO NOTIFICATION --- */
+        .notification-area {
+            position: fixed;
+            top: 10px;
+            right: 10px;
+            z-index: 1050;
+            min-width: 250px;
+        }
+    </style>
+    @await RenderSectionAsync("Styles", required: false)
+</head>
+<body>
+    <div class="notification-area">
+        <partial name="_NotificationPartial" />
+    </div>
+
+    <div class="layout-wrapper">
+        <aside class="sidebar">
+            <partial name="_SidebarPartial" />
+        </aside>
+
+        <main class="main-content-wrapper">
+            @RenderBody() @* Nội dung từ Index.cshtml (Product/Order) sẽ vào đây *@
+        </main>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/7.0.5/signalr.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+   
+    <script>
+        $(document).ready(function () {
+            window.setTimeout(function () {
+                $(".alert-success").fadeTo(500, 0).slideUp(500, function () {
+                    $(this).remove();
+                });
+            }, 3000);
+        });
+    </script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

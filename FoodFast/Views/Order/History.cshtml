@@ -1,0 +1,93 @@
+﻿@using FastFood.BLL.DTOS
+@model List<OrderHistoryDTO>
+@{
+    ViewData["Title"] = "Lịch sử Đơn hàng";
+}
+
+<section class="py-5 mt-5 bg-light">
+    <div class="container">
+        <h1 class="display-5 fw-bold mb-3">Lịch sử Đơn hàng</h1>
+        <p class="lead text-muted">Xem lại các đơn hàng bạn đã đặt.</p>
+    </div>
+</section>
+
+<section class="py-5">
+    <div class="container">
+        @if (Model != null && Model.Any())
+        {
+            <div class="table-responsive">
+                <table id="ordertable" class="table table-hover align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th scope="col">Mã Đơn Hàng</th>
+                            <th scope="col">Ngày Đặt</th>
+                            <th scope="col">Tổng Tiền</th>
+                            <th scope="col">Trạng Thái</th>
+                            <th scope="col">Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var order in Model)
+                        {
+                            <tr>
+                                <td class="fw-bold">@order.OrderCode</td>
+                                <td>@order.OrderDate.ToString("dd/MM/yyyy HH:mm")</td>
+                                <td>@order.TotalAmount.ToString("#,##0")đ</td>
+                                <td>
+                                   
+                                    <span id="order-status-@order.OrderId" class="badge bg-info">@order.Status</span>
+                                </td>
+                                <td>
+                                    
+                                     <a asp-action="Details" asp-route-id="@order.OrderId" class="btn btn-sm btn-outline-primary">Xem Chi tiết</a> 
+                                   
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        else
+        {
+            <div class="text-center">
+                <p class="lead">Bạn chưa có đơn hàng nào.</p>
+                <a asp-controller="Product" asp-action="Index" class="btn btn-primary">Bắt đầu mua sắm</a>
+            </div>
+        }
+    </div>
+</section>
+@section Scripts {
+    <script>
+                function updateOrderUI(orderId, status) {
+            const el = document.querySelector(`#order-status-${orderId}`);
+            if (el) {
+                el.innerText = status;
+                el.className = "badge bg-success"; 
+            }
+        }
+                  const connection = new signalR.HubConnectionBuilder()
+        .withUrl("/orderHub")
+        .build();
+
+        connection.on("ReceiveOrderUpdate", (orderId, status) => {
+            console.log(`Đơn ${orderId} cập nhật trạng thái: ${status}`);
+            // Cập nhật UI ngay lập tức
+            updateOrderUI(orderId, status);
+        });
+
+        connection.start().catch(err => console.error(err));
+    </script>
+    <script>
+        $(document).ready(function () {
+            $('#ordertable').DataTable({
+                pageLength: 5,
+                lengthMenu: [5, 10, 20, 50],
+                order: [[2, 'desc']],
+                language: {
+                    url: "//cdn.datatables.net/plug-ins/1.13.6/i18n/vi.json"
+                }
+            });
+        });
+    </script>
+}

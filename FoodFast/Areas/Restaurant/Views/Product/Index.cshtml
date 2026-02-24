@@ -1,0 +1,109 @@
+﻿@model IEnumerable<FastFood.UI.ViewModels.ProductViewModel>
+@{
+    // Layout = "_Layout"; // Dòng này thường không cần nếu file tên là _ViewStart.cshtml đã chỉ định Layout
+    ViewData["Title"] = "Quản lý Menu"; // Đặt tiêu đề trang
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2>Quản Lý Menu</h2>
+        <p class="text-muted mb-0">Quản lý danh sách món ăn của nhà hàng</p>
+    </div>
+    <a class="btn btn-primary" asp-area="Restaurant" asp-controller="Product" asp-action="Create">
+        @* Thêm asp-area *@
+        <i class="fas fa-plus me-2"></i>
+        Thêm Món Ăn
+    </a>
+</div>
+
+<div class="row mb-4">
+    @* Giữ nguyên phần Stats Cards *@
+    <div class="col-md-3"> ... </div>
+    <div class="col-md-3"> ... </div>
+    <div class="col-md-3"> ... </div>
+    <div class="col-md-3"> ... </div>
+</div>
+
+<div class="card mb-4">
+    @* Giữ nguyên phần Filters *@
+    <div class="card-body"> ... </div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        @if (Model != null && Model.Any())
+        {
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    @* Thêm class align-middle cho đẹp *@
+                    <thead class="table-light">
+                        <tr>
+                            <th>Hình Ảnh</th>
+                            <th>Tên Món</th>
+                            <th>Danh Mục</th>
+                            <th>Giá</th>
+                          @*  <th>Discount</th>*@
+                            <th>Trạng Thái</th>
+                            <th>Thao Tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model)
+                        {
+                            <tr>
+                                <td>
+                                    <img src="~/media/products/@item.Image" class="product-image" alt="@item.Name"> @* Thêm alt text *@
+                                </td>
+                                <td>
+                                    <div>
+                                        <h6 class="mb-1">@item.Name</h6>
+                                       
+                                      
+                                    </div>
+                                </td>
+                                <td><span class="badge bg-secondary">@item.CategoryName</span></td> @* Dùng bg-secondary hoặc màu khác *@
+                                <td><strong>@item.Price.ToString("#,##0") VNĐ</strong></td>
+                              @*  <td>
+                                    <div>
+                                        <h6 class="mb-1">@item.Discount</h6>
+
+                                    </div>
+                                </td>*@
+                                <td><span class="badge bg-success status-badge">Đang bán</span></td> 
+                                <td>
+                                    <a class="btn btn-sm btn-outline-primary me-1" asp-area="Restaurant" asp-controller="Product" asp-action="Edit" asp-route-id="@item.Id" title="Sửa">
+                                        @* Thêm asp-area, title *@
+                                        <i class="fas fa-edit"></i>
+                                    </a>
+                                    <form asp-area="Restaurant" asp-controller="Product" asp-action="Delete" asp-route-id="@item.Id" method="post" class="d-inline">
+                                        @* Thêm asp-area, class d-inline *@
+                                        @Html.AntiForgeryToken() @* Thêm AntiForgeryToken *@
+                                        <button type="submit" class="btn btn-sm btn-outline-danger" title="Xóa" onclick="return confirm('Bạn có chắc muốn xóa sản phẩm này không?');">
+                                            @* Thêm title *@
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            <nav aria-label="Page navigation" class="mt-4">
+                @* Giữ nguyên phần Pagination (cần logic xử lý sau này) *@
+                <ul class="pagination justify-content-center"> ... </ul>
+            </nav>
+        }
+        else
+        {
+            <div class="text-center p-4">
+                <p class="lead">Chưa có sản phẩm nào.</p>
+                <a class="btn btn-primary" asp-area="Restaurant" asp-controller="Product" asp-action="Create">Thêm Món Ăn Mới</a>
+            </div>
+        }
+    </div>
+</div>
+@section Scripts {
+    @* Thêm script riêng cho trang này nếu cần *@
+}

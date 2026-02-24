@@ -1,0 +1,233 @@
+﻿    @model FastFood.BLL.DTOS.AdminDashboardSummaryDTO
+    @{
+        ViewData["Title"] = "Admin Dashboard";
+    }
+
+    <h2 class="mb-4">Dashboard Quản trị hệ thống</h2>
+
+    <div class="row mb-4">
+
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="card shadow-sm p-3 text-center">
+                <h3 class="fw-bold">@Model.TotalRestaurants</h3>
+                <p class="text-muted m-0">Số nhà hàng</p>
+            </div>
+        </div>
+
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="card shadow-sm p-3 text-center">
+                <h3 class="fw-bold">@Model.TotalCustomers</h3>
+                <p class="text-muted m-0">Số khách hàng</p>
+            </div>
+        </div>
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="card shadow-sm p-3 text-center">
+                <h3 class="fw-bold">@Model.OrdersToday</h3>
+                <p class="text-muted m-0">Đơn hôm nay</p>
+            </div>
+        </div>
+        @*
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="card shadow-sm p-3 text-center">
+                <h3 class="fw-bold">@Model.Revenue7Days.ToString("N0") đ</h3>
+                <p class="text-muted m-0">Doanh thu 7 ngày</p>
+            </div>
+        </div>
+        *@
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="card shadow-sm p-3 text-center">
+                <h3 class="fw-bold">@Model.Revenue30Days.ToString("N0") đ</h3>
+                <p class="text-muted m-0">Doanh thu 30 ngày</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Danh sách nhà hàng top doanh thu -->
+    <h4 class="mt-4 mb-3">Doanh thu các nhà hàng</h4>
+
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>Nhà hàng</th>
+                <th>Doanh thu 7 ngày</th>
+                <th>Doanh thu 30 ngày</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var r in Model.TopRestaurants)
+            {
+                <tr>
+                    <td>@r.RestaurantName</td>
+                    <td>@r.Revenue7Days.ToString("N0") đ</td>
+                    <td>@r.Revenue30Days.ToString("N0") đ</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+    <!-- ==== BỘ LỌC BIỂU ĐỒ ==== -->
+    <h4 class="mt-5 mb-3">Biểu đồ doanh thu theo nhà hàng</h4>
+
+    <div class="row mb-3">
+        <div class="col-md-4">
+            <select id="restaurantFilter" class="form-select">
+                <option value="">Chọn nhà hàng</option>
+            <option value="0">Tất cả nhà hàng</option>
+                @foreach (var r in Model.TopRestaurants)
+                {
+                    <option value="@r.RestaurantId">@r.RestaurantName</option>
+                }
+            </select>
+        </div>
+
+            
+    </div>
+
+<canvas id="revenueChart" height="120"></canvas>
+
+    <!-- ==== CHART.JS ==== -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  
+    @section Scripts{
+    <script>
+        let revenueChart = null;
+
+        // Màu sắc cho từng nhà hàng
+        const chartColors = [
+            'rgb(255, 99, 132)',   // Đỏ
+            'rgb(54, 162, 235)',   // Xanh dương
+            'rgb(255, 205, 86)',   // Vàng
+            'rgb(75, 192, 192)',   // Xanh lá
+            'rgb(153, 102, 255)',  // Tím
+            'rgb(255, 159, 64)'    // Cam
+        ];
+
+        document.addEventListener("DOMContentLoaded", function () {
+            const select = document.getElementById("restaurantFilter");
+            if (!select) return;
+
+            // Load mặc định: tất cả nhà hàng
+            loadChart(0);
+
+            select.addEventListener("change", function () {
+                const restaurantId = this.value;
+                loadChart(restaurantId);
+            });
+        });
+
+        function loadChart(restaurantId) {
+            let url = restaurantId == 0
+                ? "/Admin/Dashboard/GetAllRestaurantsRevenue"
+                : `/Admin/Dashboard/GetRestaurantRevenue?restaurantId=${restaurantId}`;
+
+            fetch(url)
+                .then(res => {
+                    if (!res.ok) throw new Error("HTTP error");
+                    return res.json();
+                })
+                .then(data => {
+                    console.log("Data từ API:", data); // Debug
+                    renderChart(data, restaurantId);
+                })
+                .catch(err => console.error("Lỗi load chart:", err));
+        }
+
+        function renderChart(data, restaurantId) {
+            const canvas = document.getElementById("revenueChart");
+            if (!canvas) {
+                console.error("Không tìm thấy canvas revenueChart");
+                return;
+            }
+
+            const ctx = canvas.getContext("2d");
+
+            // Destroy chart cũ nếu có
+            if (revenueChart) {
+                revenueChart.destroy();
+            }
+
+            let chartData = {};
+
+            // ✅ TRƯỜNG HỢP: Chọn TẤT CẢ NHÀ HÀNG (API trả về array)
+            if (restaurantId == 0) {
+                // API trả về: [{ restaurantName, labels, values }, ...]
+                if (Array.isArray(data) && data.length > 0) {
+                    // Lấy labels từ phần tử đầu tiên (giả định tất cả đều cùng labels)
+                    const labels = data[0].labels;
+
+                    const datasets = data.map((restaurant, index) => ({
+                        label: restaurant.restaurantName,
+                        data: restaurant.values,
+                        borderColor: chartColors[index % chartColors.length],
+                        backgroundColor: chartColors[index % chartColors.length].replace('rgb', 'rgba').replace(')', ', 0.1)'),
+                        borderWidth: 2,
+                        tension: 0.4,
+                        fill: false
+                    }));
+
+                    chartData = { labels, datasets };
+                } else {
+                    console.error("Data không đúng format:", data);
+                    return;
+                }
+            }
+            // ✅ TRƯỜNG HỢP: Chọn 1 NHÀ HÀNG
+            else {
+                // API trả về: { labels: [...], values: [...], restaurantName: "..." }
+                chartData = {
+                    labels: data.labels,
+                    datasets: [{
+                        label: data.restaurantName,
+                        data: data.values,
+                        borderColor: chartColors[0],
+                        backgroundColor: 'rgba(255, 99, 132, 0.1)',
+                        borderWidth: 2,
+                        tension: 0.4,
+                        fill: false
+                    }]
+                };
+            }
+
+            // Render chart
+            revenueChart = new Chart(ctx, {
+                type: "line",
+                data: chartData,
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    plugins: {
+                        legend: {
+                            display: true,
+                            position: 'bottom'
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    let label = context.dataset.label || '';
+                                    if (label) {
+                                        label += ': ';
+                                    }
+                                    if (context.parsed.y !== null) {
+                                        label += new Intl.NumberFormat('vi-VN').format(context.parsed.y) + ' đ';
+                                    }
+                                    return label;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                callback: function(value) {
+                                    return new Intl.NumberFormat('vi-VN').format(value) + ' đ';
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+    </script>
+    }
+

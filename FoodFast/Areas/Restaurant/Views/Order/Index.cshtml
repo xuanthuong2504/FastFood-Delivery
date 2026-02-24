@@ -1,0 +1,421 @@
+﻿@model List<FastFood.UI.ViewModels.OrderSummaryViewModel>
+@{
+    ViewData["Title"] = "Quản lý Đơn hàng";
+    var statuses = ViewBag.Statuses as List<string> ?? new List<string>();
+    var currentFilter = ViewBag.CurrentFilter as string;
+}
+
+@Html.AntiForgeryToken()
+<div class="toast-container position-fixed bottom-0 end-0 p-3"></div>
+<div class="card">
+    <div id="drone-map-container" style="display:none; margin-top:20px;">
+        <h4>Drone đang giao hàng</h4>
+        <div id="droneMap" style="width: 100%; height: 450px;"></div>
+    </div>
+    <div class="card-body">
+        @if (Model != null && Model.Any())
+        {
+            <table id="ordersTable" class="table table-hover align-middle">
+                <thead>
+                    <tr>
+                        <th>Mã Đơn</th>
+                        <th>Khách Hàng</th>
+                        <th>Ngày Đặt</th>
+                        <th>Số Món</th>
+                        <th>Tổng Tiền</th>
+                        <th>Trạng Thái</th>
+                        <th>Hành Động</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var order in Model)
+                    {
+                        <tr>
+                            <td>@order.OrderCode</td>
+                            <td>@order.CustomerName</td>
+                            <td>@order.OrderDate.ToString("dd/MM/yy HH:mm")</td>
+                            <td>@order.ItemCount</td>
+                            <td>@order.TotalAmount.ToString("#,##0")đ</td>
+                            <td>
+                                <span id="order-status-@order.OrderId" class="badge @order.StatusBadgeClass">@order.Status</span>
+                            </td>
+                            <td>
+                                @if (order.Status == "Pending")
+                                {
+                                    <button type="button" class="btn btn-sm btn-success"
+                                            onclick="updateOrderStatus(@order.OrderId, 'Processing')">
+                                        Xác nhận
+                                    </button>
+                                    <button type="button" class="btn btn-sm btn-danger"
+                                            onclick="updateOrderStatus(@order.OrderId, 'Cancelled')">
+                                        Hủy
+                                    </button>
+                                }
+                                else if (order.Status == "Processing")
+                                {
+                                    <button type="button" class="btn btn-sm btn-info"
+                                            onclick="updateOrderStatus(@order.OrderId, 'Delivering')">
+                                        Giao hàng
+                                    </button>
+                                    <button type="button" class="btn btn-sm btn-danger"
+                                            onclick="updateOrderStatus(@order.OrderId, 'Cancelled')">
+                                        Hủy
+                                    </button>
+                                }
+                                else if (order.Status == "Delivering")
+                                {
+                                    <button type="button" class="btn btn-sm btn-secondary"
+                                            onclick="completeDelivery(@order.OrderId)">
+                                        Hoàn thành
+                                    </button>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+        else
+        {
+            <p>Không có đơn hàng nào.</p>
+        }
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/7.0.5/signalr.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script>
+        
+        function getStatusBadgeClass(status) {
+            switch (status) {
+                case "Pending": return "badge bg-warning";
+                case "Processing": return "badge bg-info";
+                case "Delivering": return "badge bg-secondary";
+                case "Drone Arrived": return "badge bg-primary";
+                case "Completed": return "badge bg-success";
+                case "Cancelled": return "badge bg-danger";
+                default: return "badge bg-light";
+            }
+        }
+
+        let simulationInterval = null;
+        async function updateOrderStatus(orderId, newStatus) {
+            try {
+                const token = document.querySelector('input[name="__RequestVerificationToken"]').value;
+                const formData = new URLSearchParams();
+                formData.append('orderId', orderId);
+                formData.append('newStatus', newStatus);
+                formData.append('__RequestVerificationToken', token);
+
+                const response = await fetch('/Restaurant/Order/UpdateStatusAjax', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                    body: formData
+                });
+
+                const result = await response.json();
+                console.log("📦 Response:", result);
+
+                if (result.success) {
+                    console.log(result.message);
+                    updateOrderUI(orderId, newStatus, result.droneId, result.destLat, result.destLng); // THÊM destLat, destLng
+                } else {
+                    alert(result.message);
+                }
+            } catch (err) {
+                console.error("Error:", err);
+            }
+        }
+
+        function updateOrderUI(orderId, status, droneId, destLat, destLng) { // THÊM tham số
+            console.log(`🔄 updateOrderUI: orderId=${orderId}, status=${status}, droneId=${droneId}, dest=(${destLat}, ${destLng})`);
+
+            const el = document.querySelector(`#order-status-${orderId}`);
+            if (el) {
+                el.innerText = status;
+                el.className = getStatusBadgeClass(status);
+            }
+
+            const actionCell = el.closest("tr").querySelector("td:last-child");
+            if (actionCell) {
+                actionCell.innerHTML = "";
+                if (status === "Processing") {
+                    showToast("Test toast: đơn hàng đã chuyển sang Processing!");
+                    actionCell.innerHTML = `<button type="button" class="btn btn-sm btn-info"
+                        onclick="updateOrderStatus(${orderId}, 'Delivering')">Giao hàng</button>`;
+                }
+                else if (status === "Delivering") {
+                    actionCell.innerHTML = `<span class="text-muted">🚁 Drone đang giao hàng...</span>`;
+
+                    showMap();
+                    if (droneId && destLat && destLng) {
+                        startDroneSimulation(orderId, droneId, destLat, destLng); // TRUYỀN địa chỉ
+                    } else {
+                        console.warn("⚠ Thiếu thông tin droneId hoặc địa chỉ giao hàng!");
+                    }
+                }
+                        else if (status === "Drone Arrived") {
+            actionCell.innerHTML = `<button type="button" class="btn btn-sm btn-success"
+                onclick="completeDelivery(${orderId})">Hoàn thành</button>`;
+        }
+               
+                else if (status === "Completed") {
+                    if (simulationInterval) {
+                        clearInterval(simulationInterval);
+                    }
+                    hideMap();
+                }
+            }
+        }
+               function showToast(message) {
+            const container = document.querySelector(".toast-container");
+            const toastEl = document.createElement("div");
+            toastEl.className = "toast align-items-center text-bg-primary border-0";
+            toastEl.role = "alert";
+            toastEl.innerHTML = `
+                <div class="d-flex">
+                    <div class="toast-body">${message}</div>
+                    <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+                </div>`;
+            container.appendChild(toastEl);   // append vào container
+            const toast = new bootstrap.Toast(toastEl);
+            toast.show();
+        }
+        async function startDroneSimulation(orderId, droneId, destLat, destLng) { // THÊM tham số
+            if (simulationInterval) clearInterval(simulationInterval);
+
+            // Vị trí bắt đầu (nhà hàng)
+            let currentLat = 10.7769;
+            let currentLng = 106.7009;
+
+            const totalDistance = Math.sqrt(
+                Math.pow(destLat - currentLat, 2) +
+                Math.pow(destLng - currentLng, 2)
+             );
+
+            console.log(`🚁 Bắt đầu mô phỏng drone ${droneId}`);
+            console.log(`📍 Từ (${currentLat}, ${currentLng}) → Đến (${destLat}, ${destLng})`);
+
+             let lastNotifiedPercent = 0;
+
+            simulationInterval = setInterval(async () => {
+            // Di chuyển dần về đích (10% khoảng cách mỗi lần)
+            currentLat += (destLat - currentLat) * 0.1;
+            currentLng += (destLng - currentLng) * 0.1;
+
+            console.log(`📍 Drone đang ở: ${currentLat.toFixed(4)}, ${currentLng.toFixed(4)}`);
+
+            // Gọi API cập nhật vị trí
+            try {
+                await fetch(`/api/drone/update-location?droneId=${droneId}&lat=${currentLat}&lng=${currentLng}`, {
+                    method: 'POST'
+                });
+            } catch (err) {
+                console.error("❌ Lỗi cập nhật GPS:", err);
+            }
+
+            // Tính khoảng cách còn lại
+            const remainingDistance = Math.sqrt(
+            Math.pow(destLat - currentLat, 2) +
+            Math.pow(destLng - currentLng, 2)
+            );
+            const percent = Math.round(((totalDistance - remainingDistance) / totalDistance) * 100);
+
+        console.log(`📏 Khoảng cách còn lại: ${(remainingDistance * 111).toFixed(2)} km, tiến độ: ${percent}%`);
+            //Thông báo quãng đường
+            if (percent >= 33 && lastNotifiedPercent < 33) {
+            showToast(`🚀 Drone của đơn ${orderId} đã bay 1/3 quãng đường`);
+            lastNotifiedPercent = 33;
+            } 
+            if (percent >= 66 && lastNotifiedPercent < 66) 
+            {
+            showToast(`🚀 Drone của đơn ${orderId} đã bay 2/3 quãng đường`);
+            lastNotifiedPercent = 66;
+            }
+            // Dừng khi đến gần đích (< 50m)
+            if (remainingDistance * 111 < 0.0005) {
+                clearInterval(simulationInterval);
+                console.log("✅ Drone đã đến đích!");
+                showToast(`✅ Drone của đơn ${orderId} đã đến đích!`);
+                // ✨ THÊM: Cập nhật UI ngay lập tức
+                updateOrderUI(orderId, "Drone Arrived", droneId, destLat, destLng);
+            }
+        }, 2000);
+        }
+
+
+        // SignalR
+        const connection = new signalR.HubConnectionBuilder()
+            .withUrl("/orderHub")
+            .build();
+
+        connection.on("ReceiveOrderUpdate", (orderId, status) => {
+            updateOrderUI(orderId, status, null, null, null);
+        });
+                connection.on("DroneLocationUpdated", data => {
+
+            showMap();
+
+            const pos = [data.lat, data.lng];
+
+            pathPoints.push(pos);
+
+            if (flightPath == null) {
+                flightPath = L.polyline(pathPoints, { color: 'blue' }).addTo(map);
+            } else {
+                flightPath.setLatLngs(pathPoints);
+            }
+
+            if (droneMarker == null) {
+                droneMarker = L.marker(pos, {
+                    icon: L.icon({
+                        iconUrl: "/images/drone.png",
+                        iconSize: [45, 45]
+                    })
+                }).addTo(map);
+            } else {
+                droneMarker.setLatLng(pos);
+            }
+
+            map.setView(pos, 15);
+        });
+                connection.on("ReceiveDroneProgress", (orderId, percent) => {
+            showToast(`🚀 Drone của đơn ${orderId} đã bay ${percent}% quãng đường`);
+        });
+
+        // Hàm hiển thị thông báo (toast)
+        
+
+        connection.on("ReceiveNewOrder", (order) => {
+            console.log("Nhận đơn mới từ SignalR:", order);
+            const tbody = document.querySelector("table tbody");
+            if (!tbody) return;
+
+            const row = document.createElement("tr");
+            row.innerHTML = `
+                <td>${order.orderCode}</td>
+                <td>${order.customerName}</td>
+                <td>${new Date(order.orderDate).toLocaleString()}</td>
+                <td>${order.itemCount}</td>
+                <td>${order.totalAmount.toLocaleString()}đ</td>
+                <td><span id="order-status-${order.orderId}" class="${getStatusBadgeClass(order.status)}">${order.status}</span></td>
+                <td>
+                    <button type="button" class="btn btn-sm btn-success"
+                            onclick="updateOrderStatus(${order.orderId}, 'Processing')">Xác nhận</button>
+                    <button type="button" class="btn btn-sm btn-danger"
+                            onclick="updateOrderStatus(${order.orderId}, 'Cancelled')">Hủy</button>
+                </td>`;
+            tbody.prepend(row);
+        });
+
+        connection.start()
+            .then(() => console.log(" Connected to SignalR hub"))
+            .catch(err => console.error(" SignalR error:", err));
+    </script>
+
+    <script>
+            async function completeDelivery(orderId) {
+            try {
+                const token = document.querySelector('input[name="__RequestVerificationToken"]').value;
+                const formData = new URLSearchParams();
+                formData.append('orderId', orderId);
+                formData.append('__RequestVerificationToken', token);
+
+                const response = await fetch('/Restaurant/Order/CompleteDeliveryAjax', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                    body: formData
+                });
+
+                const result = await response.json();
+                if (result.success) {
+                    alert(result.message);
+                   updateOrderUI(orderId, "Completed", null, null, null);
+                } else {
+                    alert(result.message);
+                }
+            } catch (err) {
+                console.error("Error:", err);
+            }
+        }
+    </script>
+    <script>
+        let map = null;
+        let droneMarker = null;
+        let flightPath = null;
+        let pathPoints = [];
+
+        function initMap() {
+            if (map != null) return;
+
+            map = L.map('droneMap').setView([10.76, 106.66], 14);
+
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                maxZoom: 19
+            }).addTo(map);
+        }
+
+        function showMap() {
+            document.getElementById("drone-map-container").style.display = "block";
+            initMap();
+            setTimeout(() => map.invalidateSize(), 300);
+        }
+
+        function hideMap() {
+            document.getElementById("drone-map-container").style.display = "none";
+        }
+    </script>
+   /* <script>
+        const droneConnection = new signalR.HubConnectionBuilder()
+            .withUrl("/droneHub")
+            .build();
+
+        droneConnection.on("DroneLocationUpdated", data => {
+
+            showMap(); // bật bản đồ khi nhận GPS
+
+            const pos = [data.lat, data.lng];
+
+            // Lưu đường bay
+            pathPoints.push(pos);
+
+            if (flightPath == null) {
+                flightPath = L.polyline(pathPoints, { color: 'blue' }).addTo(map);
+            } else {
+                flightPath.setLatLngs(pathPoints);
+            }
+
+            if (droneMarker == null) {
+                droneMarker = L.marker(pos, {
+                    icon: L.icon({
+                        iconUrl: "/images/drone.png",
+                        iconSize: [45, 45]
+                    })
+                }).addTo(map);
+            } else {
+                droneMarker.setLatLng(pos);
+            }
+
+            map.setView(pos, 15);
+        });
+
+        droneConnection.start();
+    </script>
+    */
+    <script>
+        $(document).ready(function () {
+            $('#ordersTable').DataTable({
+                pageLength: 5,
+                lengthMenu: [5, 10, 20, 50],
+                order: [[2, 'desc']], // sắp xếp theo Ngày Đặt giảm dần
+                language: {
+                    url: "//cdn.datatables.net/plug-ins/1.13.6/i18n/vi.json"
+                }
+            });
+        });
+    </script>
+}

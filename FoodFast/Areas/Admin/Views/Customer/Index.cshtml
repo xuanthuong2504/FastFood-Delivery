@@ -1,0 +1,43 @@
+﻿@using FastFood.BLL.DTOS
+@model IEnumerable<CustomerDTO>
+
+<div class="container mt-4">
+    <h2 class="mb-4">Customer Account Management</h2>
+
+    <a asp-action="Create" class="btn btn-primary mb-3">
+        <i class="fa fa-plus"></i> Add New User
+    </a>
+
+    <table class="table table-bordered table-hover">
+        <thead class="table-dark">
+            <tr>
+                <th>Name</th>
+                <th>User Name</th>
+                <th>Email</th>
+                @*  <th>OrderCount</th>*@
+                <th>Actions</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            @foreach (var user in Model)
+            {
+                <tr>
+                    <td>@user.FullName</td>
+                    <td>@user.UserName</td>
+                    <td>@user.Email</td>
+                   @* <td>@user.OrderCount</td>*@
+                    <td>
+                        <a asp-action="Edit" asp-route-id="@user.Id"
+                           class="btn btn-sm btn-warning">Edit</a>
+
+
+                        <a asp-action="Delete" asp-route-id="@user.Id"
+                           class="btn btn-sm btn-danger"
+                           onclick="return confirm('Are you sure?')">Delete</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

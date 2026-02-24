@@ -1,0 +1,96 @@
+﻿@model FastFood.BLL.DTOS.DashboardSummaryDTO
+@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>Dashboard - Nhà hàng Phở Hà Nội</h2>
+    <div class="d-flex align-items-center">
+        <span class="me-3">Xin chào, <strong>@User.Identity?.Name</strong></span>
+        <img src="https://placehold.co/40x40/764ba2/FFF?text=@(User.Identity?.Name?.Substring(0, 1))" class="rounded-circle">
+    </div>
+</div>
+
+<!-- Bộ lọc -->
+<div class="p-3 bg-light rounded mb-4">
+    <form method="get">
+        <div class="row g-3">
+
+            <!-- Bộ lọc nhanh -->
+            <div class="col-md-4">
+                <label class="fw-bold">Bộ lọc nhanh</label>
+                <select class="form-select" id="quickFilter" name="QuickFilter">
+                    <option value="">-- Chọn bộ lọc --</option>
+                    <option value="today">Hôm nay</option>
+                    <option value="7">7 ngày gần nhất</option>
+                    <option value="30">30 ngày gần nhất</option>
+                    <option value="month">Tháng này</option>
+                    <option value="custom">Tùy chỉnh</option>
+                </select>
+            </div>
+
+            <!-- Từ ngày -->
+            <div class="col-md-3 custom-filter d-none">
+                <label>Từ ngày</label>
+                <input type="date" name="StartDate" class="form-control" />
+            </div>
+
+            <!-- Đến ngày -->
+            <div class="col-md-3 custom-filter d-none">
+                <label>Đến ngày</label>
+                <input type="date" name="EndDate" class="form-control" />
+            </div>
+
+            <!-- Nút lọc -->
+            <div class="col-md-2 d-flex align-items-end">
+                <button class="btn btn-primary w-100">Lọc</button>
+            </div>
+
+        </div>
+    </form>
+</div>
+
+<script>
+    const select = document.getElementById("quickFilter");
+    select.addEventListener("change", function () {
+        const c = document.querySelectorAll(".custom-filter");
+        if (this.value === "custom") {
+            c.forEach(x => x.classList.remove("d-none"));
+        } else {
+            c.forEach(x => x.classList.add("d-none"));
+        }
+    });
+</script>
+
+<!-- Stats Cards -->
+<div class="row mb-4">
+
+    <div class="col-lg-3 col-md-6 mb-3">
+        <div class="card shadow-sm p-3 text-center">
+            <h3 class="fw-bold">@Model.OrdersToday</h3>
+            <p class="text-muted m-0">Đơn hôm nay</p>
+        </div>
+    </div>
+
+    <div class="col-lg-3 col-md-6 mb-3">
+        <div class="card shadow-sm p-3 text-center">
+            <h3 class="fw-bold">@Model.RevenueToday.ToString("N0") đ</h3>
+            <p class="text-muted m-0">Doanh thu hôm nay</p>
+        </div>
+    </div>
+
+    <div class="col-lg-3 col-md-6 mb-3">
+        <div class="card shadow-sm p-3 text-center">
+            <h3 class="fw-bold">@Model.Revenue7Days.ToString("N0") đ</h3>
+            <p class="text-muted m-0">Doanh thu 7 ngày</p>
+        </div>
+    </div>
+
+    <div class="col-lg-3 col-md-6 mb-3">
+        <div class="card shadow-sm p-3 text-center">
+            <h3 class="fw-bold">@Model.Revenue30Days.ToString("N0") đ</h3>
+            <p class="text-muted m-0">Doanh thu 30 ngày</p>
+        </div>
+    </div>
+
+</div>

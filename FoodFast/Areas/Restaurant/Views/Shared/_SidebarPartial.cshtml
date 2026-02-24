@@ -1,0 +1,29 @@
+﻿<div class="col-md-3 col-lg-2 sidebar p-0">
+    <div class="p-3">
+        <h4 class="text-white mb-4">
+            <i class="fas fa-utensils me-2"></i>
+            Restaurant Panel
+        </h4>
+        <nav class="nav flex-column">
+            <a class="nav-link " asp-controller="Dashboard" asp-action="Index">
+                <i class="fas fa-tachometer-alt me-2"></i>Dashboard
+            </a>
+            <a class="nav-link" asp-controller="Product" asp-action="Index">
+                <i class="fas fa-list me-2"></i>Quản lý Menu
+            </a>
+            <a class="nav-link" asp-controller="Order" asp-action="Index">
+                <i class="fas fa-shopping-bag me-2"></i>Đơn hàng
+            </a>
+            <a class="nav-link" href="restaurant-profile.html">
+                <i class="fas fa-store me-2"></i>Thông tin nhà hàng
+            </a>
+            <a class="nav-link" href="restaurant-reports.html">
+                <i class="fas fa-chart-bar me-2"></i>Báo cáo
+            </a>
+            <hr class="text-white-50">
+            <a class="nav-link" asp-area="" asp-controller="Account" asp-action="Logout">
+                <i class="fas fa-sign-out-alt me-2"></i>Đăng xuất
+            </a>
+        </nav>
+    </div>
+</div>
